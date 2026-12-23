@@ -86,7 +86,7 @@ Cette refonte corrige :
 Il n'y a **plus d'abonnement** : la lecture automatique des plans consomme des **crédits CST** (CivilEstimator), achetés
 par forfaits. Tout le reste (projets, métré, prix, DQE, export PDF) est gratuit pour un compte connecté.
 
-- **Forfaits** : 2 500, 5 000, 10 000 et 20 000 FCFA (`CST_FORFAITS`) ; 1 FCFA payé = 1 CST (`CST_PAR_FCFA`). Les crédits n'expirent pas.
+- **Forfaits** : 2 500, 5 000, 10 000 et 20 000 FCFA (`CST_FORFAITS`) ; 1 FCFA payé = 1 CST (`CST_PAR_FCFA`). Expiration : voir « Expiration des crédits CST ».
 - **Solde minimum pour démarrer une lecture complète** : 2 487 CST (`CST_MINIMUM_LECTURE`). Après la lecture, le coût cumulé
   des tokens est facturé avec un plancher de 2 487 CST ; le supplément est appliqué une seule fois à la fin. Le frontend marque le premier appel d'une
   lecture avec `debutLecture: true` ; le serveur refuse (402 `credits_insuffisants`) si le solde est sous le minimum.
@@ -202,8 +202,3 @@ Elle crée `public.preuves_confirmation`, écrite uniquement par le backend (cl�
 Exécuter une fois, dans l'éditeur SQL de Supabase, la section « CRÉDITS CST » de `supabase/schema.sql` (idempotente). Sans elle,
 l'achat (`/rpc/crediter_achat`) et la lecture de plans (`/rpc/reserver_credits`, `/rpc/regler_credits`) échouent : à faire AVANT
 de déployer ce code.
-
-## Verrouiller les dépendances
-
-`package-lock.json` ne contient pas `puppeteer`, `pdf-lib` ni les polices : depuis ce dossier, lancer
-`npm install`, puis commiter le `package-lock.json` obtenu (vérifier ensuite avec `npm ci`).

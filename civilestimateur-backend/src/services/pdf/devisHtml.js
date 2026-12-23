@@ -173,7 +173,7 @@ export function buildCoverHtml(m) {
   const corps = `<section class="cover"><div class="top"></div><div class="acc"></div>
 <div class="in">
   ${logo || nom ? `<div class="brand">${logo}<div>${nom ? `<div class="nm">${esc(nom)}</div>` : ''}${brand.slogan ? `<div class="sl">${esc(brand.slogan)}</div>` : ''}</div></div>` : ''}
-  <div class="kick">Bordereau des prix · Gros œuvre</div>
+  <div class="kick">Bordereau des prix</div>
   <h1>Devis quantitatif<br>estimatif</h1>
 </div>
 ${infos.length ? `<div class="proj"><dl class="kv">${infos.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>` : ''}
