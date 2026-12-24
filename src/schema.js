@@ -32,7 +32,7 @@ export function validerEntrees(levels = [], p = {}) {
       })
     })
     ;(lv?.pieces || []).forEach((pc, j) => {
-      ;['L', 'l', 'H'].forEach((k) => { if (present(pc?.[k]) && (!nombre(pc[k]) || +pc[k] < 0)) err(`levels[${i}].pieces[${j}].${k}`, `${nom} — pièce ${j + 1} : « ${k} » négatif ou illisible.`) })
+      ;['L', 'l', 'H', 'commun'].forEach((k) => { if (present(pc?.[k]) && (!nombre(pc[k]) || +pc[k] < 0)) err(`levels[${i}].pieces[${j}].${k}`, `${nom} — pièce ${j + 1} : « ${k} » négatif ou illisible.`) })
     })
     ;(lv?.murs || []).forEach((m, j) => {
       if (m?.categorie === 'soubassement' && !(num(m.H) > 0)) err(`levels[${i}].murs[${j}].H`, `${nom} — soubassement ${j + 1} : hauteur à saisir.`)

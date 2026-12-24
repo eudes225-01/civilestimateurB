@@ -1,5 +1,10 @@
 # Changelog
 
+
+## 3.1.0 — 24 décembre 2026
+
+- Saisie par pièces : champ `commun` (longueur de mur partagée, en mètres). Les murs communs ne sont plus comptés deux fois et l'enduit extérieur est calculé. Sans ce champ, le calcul est inchangé.
+
 ## 3.0.10 — export PDF avec forme de dallage requise (novembre 2026)
 
 - L’export est bloqué si la forme de dallage est activée sans épaisseur ; le message indique le format attendu (0,10 m pour 10 cm).

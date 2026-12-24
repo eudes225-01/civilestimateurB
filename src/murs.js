@@ -19,14 +19,29 @@ import {
 export function mursDepuisPieces(level, p) {
   return (level.pieces || [])
     .filter((pc) => num(pc.L) > 0 && num(pc.l) > 0)
-    .map((pc) => ({
-      nom: pc.nom || 'Pièce', type: 'agglo15', nb: 1,
-      L: round2(2 * (num(pc.L) + num(pc.l))),
-      H: num(pc.H) || num(level.HSP) || num(p.Hetage, 3),
-      position: 'interieur',
-      portes: num(pc.portes), fenetres: num(pc.fenetres),
-      _derive: true,
-    }))
+    .flatMap((pc) => {
+      const perimetre = round2(2 * (num(pc.L) + num(pc.l)))
+      const mur = {
+        nom: pc.nom || 'Pièce', type: 'agglo15', nb: 1,
+        L: perimetre,
+        H: num(pc.H) || num(level.HSP) || num(p.Hetage, 3),
+        position: 'interieur',
+        portes: num(pc.portes), fenetres: num(pc.fenetres),
+        _derive: true,
+      }
+      // « commun » non renseigné : comportement historique (périmètre entier, deux faces intérieures).
+      if (pc.commun === undefined || pc.commun === null || pc.commun === '') return [mur]
+      // Longueur partagée avec d'autres pièces : chaque mur commun figure dans les deux pièces,
+      // on n'en compte donc que la moitié ici. Le reste du périmètre est un mur extérieur.
+      const commun = Math.min(Math.max(num(pc.commun), 0), perimetre)
+      const exterieur = round2(perimetre - commun)
+      const murs = []
+      if (exterieur > 0) murs.push({ ...mur, L: exterieur, position: 'exterieur' })
+      if (commun > 0) {
+        murs.push({ ...mur, nom: `${mur.nom} (mur commun)`, L: commun / 2, ...(exterieur > 0 ? { portes: 0, fenetres: 0 } : {}) })
+      }
+      return murs
+    })
 }
 
 /** Paramètres de pose effectifs d'un type de bloc : défauts du type < surcharges `params.mortier.parType[type]`. */
