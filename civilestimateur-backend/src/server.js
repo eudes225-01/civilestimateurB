@@ -4,8 +4,14 @@
 // Variables d'environnement : voir .env.example
 import { createApp } from './app.js'
 import { env, warnMissingConfig } from './config/env.js'
+import { erreursProduction } from './config/production.js'
 import { fermerNavigateur } from './services/pdf/rendu.js'
 
+const erreurs = erreursProduction()
+if (erreurs.length) {
+  for (const e of erreurs) console.error(`[config] ${e}`)
+  process.exit(1)
+}
 warnMissingConfig()
 const app = createApp()
 const serveur = app.listen(env.PORT, () => console.log(`CivilEstimator API → http://localhost:${env.PORT}`))

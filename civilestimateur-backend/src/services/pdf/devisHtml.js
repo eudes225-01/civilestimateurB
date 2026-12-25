@@ -216,6 +216,7 @@ ${c.lignes.map((l) => `<tr><td class="n">${esc(l.n)}</td><td class="d">${esc(l.d
 
   return `<section class="brk">
 <div class="sec"><span class="no">02</span><div><h2>Devis quantitatif estimatif</h2><p>Bordereau détaillé par chapitre</p></div></div>
+<div class="note warn">Fondations et aciers : estimation indicative, à valider par un ingénieur.</div>
 <table class="dqe"><colgroup><col style="width:13mm"><col><col style="width:11mm"><col style="width:23mm"><col style="width:25mm"><col style="width:31mm"></colgroup>
 <thead><tr><th>N°</th><th>Désignation des ouvrages</th><th class="ctr">Unité</th><th class="num">Qté</th><th class="num">PU RPR (TTC/HT)</th><th class="num">Montant TTC (FCFA)</th></tr></thead>
 <tbody>${rows}</tbody></table>
