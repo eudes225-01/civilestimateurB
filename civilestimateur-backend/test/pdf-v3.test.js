@@ -21,9 +21,14 @@ const modele = (mode) => {
 describe('PDF moteur v3', () => {
   test('mode composé : le DQE s’affiche sans déclarations de composants inclus', () => {
     const h = buildBodyHtml(modele('compose'))
-    assert.match(h, /Total HT/)
+    assert.match(h, /Coût des travaux TTC/)
     assert.doesNotMatch(h, /non facturés en plus|Aciers HA des ouvrages en béton armé|inclus dans prix composés|estimation par ratios|ferraillage non détaillé/i)
     assert.doesNotMatch(h, /Hypothèses et paramètres|Données à confirmer|Nature des résultats|Arrêté le présent devis|Bon pour accord/)
+  })
+  test('le coefficient K est mentionné dans le PDF', () => {
+    const m = modele('compose')
+    assert.match(buildBodyHtml(m), /K = 1,30/)
+    assert.match(buildCoverHtml(m), /K = 1,30/)
   })
   test('mode décomposé : indiqué', () => {
     const h = buildBodyHtml(modele('decompose'))
@@ -36,8 +41,8 @@ describe('PDF moteur v3', () => {
     assert.match(h, /Désignation des ouvrages/)
     assert.match(h, /Unité/)
     assert.match(h, /Qté/)
-    assert.match(h, /Prix U \(FCFA\)/)
-    assert.match(h, /Prix total \(FCFA\)/)
+    assert.match(h, /PU RPR \(TTC\/HT\)/)
+    assert.match(h, /Montant TTC \(FCFA\)/)
     assert.match(h, /Sous-total/)
     assert.doesNotMatch(h, /Composante du déboursé sec|Calcul de la part/)
     const texteVisible = h.replace(/data:[^;]+;base64,[A-Za-z0-9+/=]+/g, '')
@@ -49,7 +54,7 @@ describe('PDF moteur v3', () => {
     const m = modele('decompose')
     m.proj.entreprise = 'Mon entreprise'
     const pied = buildFooterTemplate(m)
-    assert.match(pied, /Mon entreprise — barème RPR 26\.2 \(mars 2026\)/)
+    assert.match(pied, /Mon entreprise — barème RPR 27\.0 \(septembre 2026\)/)
     assert.match(pied, /<span class="pageNumber"><\/span> \/ <span class="totalPages"><\/span>/)
     const texteVisible = pied.replace(/<style>[\s\S]*?<\/style>/g, '')
     assert.doesNotMatch(texteVisible, /RCCM|IFU|Tél\.|Page |Résultats indicatifs|prix décomposés/)

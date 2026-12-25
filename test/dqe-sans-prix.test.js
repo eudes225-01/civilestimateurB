@@ -19,13 +19,30 @@ describe('DQE — postes sans prix', () => {
   test('les prix moyens par défaut sont marqués « estimés » (non issus du barème RPR)', () => {
     const estimes = PRIX.filter((p) => p.estime)
     assert.ok(estimes.length >= 29)
-    assert.ok(['sable', 'gravier', 'san_wc', 'elec_tableau', 'toit_faitiere'].every((c) => PRIX.find((p) => p.code === c)?.estime === true))
+    assert.ok(['san_baignoire', 'elec_tableau', 'toit_faitiere'].every((c) => PRIX.find((p) => p.code === c)?.estime === true))
+    assert.ok(['sable', 'gravier', 'toit_cheneau', 'remblai_apport'].every((c) => PRIX.find((p) => p.code === c)?.estime !== true))
     assert.ok(PRIX.filter((p) => !p.estime).every((p) => p.bi > 0))
   })
   test('tous les prix renseignés : total complet', () => {
     const dqe = buildDQE(totaux, mapPrix(() => 1000))
     assert.equal(dqe.incomplet, false)
     assert.deepEqual(dqe.sansPrix, [])
+  })
+  test('TVA ligne par ligne : poste taxable TTC et poste exonéré HT', () => {
+    const t = { volPleineMasse: 1, fondation: { volFouilles: 1 } }
+    const prix = { ...mapPrix((p) => p.bi), fouille_pm: 118, '6019…1875': 118 }
+    const dqe = buildDQE(t, prix, 1.3, { assujettiTVA: { fouille_pm: false, '6019…1875': true } })
+    const exonere = dqe.lignes.find((l) => l.code === 'fouille_pm')
+    const taxable = dqe.lignes.find((l) => l.code === '6019…1875')
+    assert.equal(exonere.montantHT, 118)
+    assert.equal(exonere.montantTVA, 0)
+    assert.equal(exonere.montant, 118)
+    assert.equal(taxable.montantHT, 100)
+    assert.equal(taxable.montantTVA, 18)
+    assert.equal(taxable.montant, 118)
+    assert.equal(dqe.ht, 283)
+    assert.equal(dqe.tva, 23)
+    assert.equal(dqe.ttc, 306)
   })
   // Mode DÉCOMPOSÉ explicite : le sable n'est facturé séparément que dans ce mode (en mode composé il est compris dans le prix du béton).
   test('un poste sans prix ne change pas le total HT', () => {

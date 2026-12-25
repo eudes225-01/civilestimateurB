@@ -40,7 +40,7 @@ describe('1. Mode composé : aucun composant facturé deux fois', () => {
     ;['acier_ha', 'ciment_beton', 'sable_beton', 'gravier_beton', 'coffrage'].forEach((c) => assert.ok(codes.includes(c), c))
   })
   test('le total = somme des lignes (entiers FCFA)', () => {
-    assert.equal(d.ht, d.lignes.reduce((s, l) => s + l.montant, 0))
+    assert.equal(d.coutTTC, d.lignes.reduce((s, l) => s + l.montant, 0))
     assert.ok(Number.isInteger(d.ht) && Number.isInteger(d.tva) && d.ttc === d.ht + d.tva)
   })
 })

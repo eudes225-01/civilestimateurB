@@ -1,6 +1,15 @@
 # Changelog
 
 
+## 3.2.0 — Base de prix RPR 27.0
+
+- Prix remplacés par les bornes inférieures du RPR 27.0 (septembre 2026), TTC pour les articles taxables et HT pour les articles exonérés.
+- K appliqué une seule fois au total HT ; la TVA est calculée ligne par ligne et ne porte que sur les articles assujettis.
+- Codes corrigés : `6019…1676` devient `6019…1875` (Fouilles) ; `6019…1677` devient `fouille_dure`.
+- Postes sans article retenu : montant conservé, marqué `estime`.
+- WC et lavabo renseignés à 87 590 et 46 090 FCFA ; sable, gravier, chéneau et remblai d'apport reliés à leurs codes RPR et retirés des prix estimés.
+- TVA calculée ligne par ligne : les prix RPR exonérés restent HT, et la TVA à 18 % ne porte que sur les articles assujettis ; K s'applique au total HT.
+
 ## 3.1.0 — 24 décembre 2026
 
 - Saisie par pièces : champ `commun` (longueur de mur partagée, en mètres). Les murs communs ne sont plus comptés deux fois et l'enduit extérieur est calculé. Sans ce champ, le calcul est inchangé.

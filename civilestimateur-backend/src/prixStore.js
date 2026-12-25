@@ -51,6 +51,7 @@ export function chargerPrix({ base, version, date, fichier = FICHIER_DEFAUT }) {
       bi: s.bi,
       sac: s.sac === undefined ? ref.sac : s.sac,
     }
+    if (typeof s.assujettiTVA === 'boolean') poste.assujettiTVA = s.assujettiTVA
     // Le fichier prix.json fait foi : sans « estime: true », le prix saisi est considéré comme réel.
     if (s.estime === true) poste.estime = true
     else delete poste.estime

@@ -177,7 +177,7 @@ export function buildCoverHtml(m) {
   <h1>Devis quantitatif<br>estimatif</h1>
 </div>
 ${infos.length ? `<div class="proj"><dl class="kv">${infos.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>` : ''}
-  <div class="tt"><div><div class="l">Montant total TTC</div><div class="v">${fmt(dqe.ttc)} FCFA</div><div class="s">HT ${fmt(dqe.ht)} FCFA · TVA 18 % ${fmt(dqe.tva)} FCFA</div></div>
+  <div class="tt"><div><div class="l">Montant total TTC</div><div class="v">${fmt(dqe.ttc)} FCFA</div><div class="s">HT ${fmt(dqe.ht)} FCFA · TVA 18 % ${fmt(dqe.tva)} FCFA<br>Coefficient de vente K = ${fmt(dqe.K, 2)}</div></div>
 <div class="dt">Document édité le<br><b style="color:var(--ink)">${esc(meta.date)}</b></div></div>
 <div class="bot"></div></section>`
   return page(`Devis — ${proj.titre || nom || 'quantitatif estimatif'}`, brand.color, corps, '@page{size:A4;margin:0}')
@@ -193,15 +193,15 @@ function blocSynthese(m, chapitres) {
   ].filter(Boolean)
   const kv = (rows) => `<dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`
   const barres = chapitres.map((c) => `<div class="bar"><span class="k">${c.k}</span><span>${esc(c.titre)}</span>
-<span class="t"><i style="width:${Math.max(1.5, pct(c.total, dqe.ht))}%"></i></span><span class="m">${fmt(c.total)}</span><span class="p">${fmt(pct(c.total, dqe.ht), 1)} %</span></div>`).join('')
+<span class="t"><i style="width:${Math.max(1.5, pct(c.total, dqe.coutTTC))}%"></i></span><span class="m">${fmt(c.total)}</span><span class="p">${fmt(pct(c.total, dqe.coutTTC), 1)} %</span></div>`).join('')
   return `<section>
 <div class="sec"><span class="no">01</span><div><h2>Synthèse du projet</h2></div></div>
 ${infos.length ? `<div class="card"><h3>Projet</h3>${kv(infos)}</div>` : ''}
 <div class="stats">
- <div class="stat"><div class="l">Total HT</div><div class="v">${fmt(dqe.ht)}<small>FCFA</small></div></div>
- <div class="stat"><div class="l">TVA 18 %</div><div class="v">${fmt(dqe.tva)}<small>FCFA</small></div></div>
- <div class="stat hi"><div class="l">Total TTC</div><div class="v">${fmt(dqe.ttc)}<small>FCFA</small></div></div></div>
-<h3 class="sub">Répartition par chapitre <span class="muted" style="font-weight:400;font-size:8pt">(montants HT, FCFA)</span></h3>
+ <div class="stat"><div class="l">Coût des travaux TTC</div><div class="v">${fmt(dqe.coutTTC)}<small>FCFA</small></div></div>
+ <div class="stat"><div class="l">Frais, aléas, bénéfice (K = ${fmt(dqe.K, 2)})</div><div class="v">${fmt(dqe.marge)}<small>FCFA</small></div></div>
+ <div class="stat hi"><div class="l">Prix de vente TTC</div><div class="v">${fmt(dqe.ttc)}<small>FCFA</small></div></div></div>
+<h3 class="sub">Répartition par chapitre <span class="muted" style="font-weight:400;font-size:8pt">(montants TTC, FCFA)</span></h3>
 <div class="bars">${barres}</div>
 </section>`
 }
@@ -211,18 +211,18 @@ function blocDqe(m, chapitres) {
   const rows = chapitres.map((c) => `
 <tr class="chap"><td colspan="6"><span class="b">${c.k}</span>${esc(c.titre)}</td></tr>
 ${c.lignes.map((l) => `<tr><td class="n">${esc(l.n)}</td><td class="d">${esc(l.des)}</td><td class="ctr">${esc(l.u)}</td>
-<td class="num">${fmt(l.q, 2)}</td>${l.pu > 0 ? `<td class="num">${fmt(l.pu)}</td><td class="num"><b>${fmt(l.montant)}</b></td>` : '<td class="num sp" colspan="2">—</td>'}</tr>`).join('')}
+<td class="num">${fmt(l.q, 2)}</td>${l.pu > 0 ? `<td class="num">${fmt(l.pu)} ${l.assujettiTVA ? 'TTC' : 'HT'}</td><td class="num"><b>${fmt(l.montant)}</b></td>` : '<td class="num sp" colspan="2">—</td>'}</tr>`).join('')}
 <tr class="st"><td colspan="5" class="l">Sous-total ${c.k} — ${esc(c.titre)}</td><td class="num">${fmt(c.total)}</td></tr>`).join('')
 
   return `<section class="brk">
 <div class="sec"><span class="no">02</span><div><h2>Devis quantitatif estimatif</h2><p>Bordereau détaillé par chapitre</p></div></div>
 <table class="dqe"><colgroup><col style="width:13mm"><col><col style="width:11mm"><col style="width:23mm"><col style="width:25mm"><col style="width:31mm"></colgroup>
-<thead><tr><th>N°</th><th>Désignation des ouvrages</th><th class="ctr">Unité</th><th class="num">Qté</th><th class="num">Prix U (FCFA)</th><th class="num">Prix total (FCFA)</th></tr></thead>
+<thead><tr><th>N°</th><th>Désignation des ouvrages</th><th class="ctr">Unité</th><th class="num">Qté</th><th class="num">PU RPR (TTC/HT)</th><th class="num">Montant TTC (FCFA)</th></tr></thead>
 <tbody>${rows}</tbody></table>
 <div class="fin">
  <h3 class="sub" style="margin-top:0">Récapitulatif</h3>
  <table class="recap"><tbody>${chapitres.map((c) => `<tr><td style="width:9mm;color:var(--c);font-weight:700">${c.k}</td><td>${esc(c.titre)}</td><td class="num" style="width:34mm">${fmt(c.total)}</td></tr>`).join('')}</tbody></table>
- <div class="tot"><div><span>Total HT</span><span>${fmt(dqe.ht)} FCFA</span></div><div><span>TVA 18 %</span><span>${fmt(dqe.tva)} FCFA</span></div><div><span>TOTAL TTC</span><span>${fmt(dqe.ttc)} FCFA</span></div></div>
+ <div class="tot"><div><span>Coût des travaux TTC</span><span>${fmt(dqe.coutTTC)} FCFA</span></div><div><span>Frais généraux, aléas et bénéfice (K = ${fmt(dqe.K, 2)})</span><span>${fmt(dqe.marge)} FCFA</span></div><div><span>dont HT (prix de vente)</span><span>${fmt(dqe.ht)} FCFA</span></div><div><span>dont TVA 18 %</span><span>${fmt(dqe.tva)} FCFA</span></div><div><span>PRIX DE VENTE TTC</span><span>${fmt(dqe.ttc)} FCFA</span></div></div>
 </div></section>`
 }
 
@@ -268,7 +268,7 @@ export function buildHeaderTemplate(m) {
 }
 
 export function buildFooterTemplate(m) {
-  const bareme = [m.proj.entreprise, 'barème RPR 26.2 (mars 2026)'].filter(Boolean).join(' — ')
+  const bareme = [m.proj.entreprise, 'barème RPR 27.0 (septembre 2026)'].filter(Boolean).join(' — ')
   return `<style>${fontFaceCss()}</style>
 <div style="width:100%;padding:0 14mm;box-sizing:border-box;font-family:'Inter',Arial,sans-serif;font-size:6.6pt;color:#8c847b;-webkit-print-color-adjust:exact;">
  <div style="border-top:.25mm solid #e6dfd5;padding-top:1.8mm;display:flex;justify-content:space-between;align-items:center;gap:6mm;">

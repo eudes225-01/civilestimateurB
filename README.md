@@ -34,7 +34,7 @@ civilestimateurB/
 │   ├── sousDetail.js           sous-détail des prix unitaires (matériaux/MO/matériel)
 │   └── index.js                API publique du package
 ├── data/
-│   └── prix.js                 base de prix RPR 26.2
+│   └── prix.js                 base de prix RPR 27.0
 ├── test/                     ← node:test (aucune dépendance de test ajoutée)
 │   └── reference-r2.test.js    « règle d'or » : avant-métré manuel R+2 Fès
 └── civilestimateur-backend/  ← API Express (déploiement Render), voir son propre README
@@ -174,7 +174,8 @@ Aucun champ nouveau n'est obligatoire : sans saisie, les résultats des murs res
 
 Les prix servis à l'application viennent de `civilestimateur-backend/data/prix.json` (version, date, postes), qui **surcharge poste par poste** (clé : `code`) la base RPR livrée avec le moteur (`data/prix.js`).
 
-1. Ouvrir `civilestimateur-backend/data/prix.json`, modifier les montants `bi` (prix de base HT en FCFA) et `sac` (prix du sac pour le ciment) ; changer `version` et `date` (ex. `"RPR 27.1"`, `"2027-03"`). Ne pas changer les `code`.
+1. Ouvrir `civilestimateur-backend/data/prix.json`, modifier les montants `bi` (prix RPR en FCFA : TTC pour les articles soumis à la TVA, HT pour les articles exonérés) et `sac` (prix du sac pour le ciment) ; changer `version` et `date` (ex. `"RPR 27.1"`, `"2027-03"`). Ne pas changer les `code`.
+   Ajouter `"assujettiTVA": false` sur un poste exonéré ; dans l'application, le statut TVA se règle aussi par poste dans l'onglet Prix et se conserve avec le projet.
 2. Pousser le fichier sur GitHub : Render redéploie et `/api/prix` sert les nouveaux prix. Le frontend les charge au démarrage.
 3. Un poste absent du JSON garde le prix du moteur ; un poste invalide (prix négatif, code inconnu) est ignoré et signalé dans `avertissements` de `/api/prix`. JSON absent ou cassé : repli complet sur le moteur.
 

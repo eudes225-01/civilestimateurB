@@ -16,16 +16,18 @@ const rdc = (extra = {}) => ({
 const etage = (extra = {}) => ({ ...rdc(), nom: 'R+1', rez: false, plancher: 'aucun', ...extra })
 
 describe('K : appliqué une seule fois', () => {
-  test('prix de base × K, y compris pour un prix « estimé »', () => {
+  test('prix unitaire TTC sans K ; K une seule fois sur le total', () => {
     const { totaux } = metrerProjet([rdc()], { ...PARAMS_DEFAUT })
     const prixEst = { ...prixMap, sable: 9000, gravier: 18000 }
     // Mode décomposé explicite : le sable n'est facturé à part que dans ce mode.
     const dqe = buildDQE(totaux, prixEst, 1.3, { modeChiffrage: 'decompose' })
     const sable = dqe.lignes.find((l) => l.code === 'sable')
-    assert.equal(sable.pu, 11700)               // 9 000 × 1,30 — pas 15 210
-    assert.equal(sable.montant, Math.round(sable.q * 11700))
+    assert.equal(sable.pu, 9000)
+    assert.equal(dqe.ttc, Math.round(dqe.coutTTC * 1.3))
+    assert.equal(dqe.ht + dqe.tva, dqe.ttc)
+    assert.equal(sable.montant, Math.round(sable.q * 9000))
     const sd = buildSousDetail(dqe.lignes, prixEst, 1.3).find((s) => s.code === 'sable')
-    assert.equal(sd.puVente, sable.pu)           // le sous-détail et le DQE s'accordent
+    assert.equal(sd.deboursesSec, sable.pu)           // le sous-détail et le DQE s'accordent
     assert.equal(sd.deboursesSec, 9000)
   })
 })

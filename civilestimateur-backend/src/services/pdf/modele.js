@@ -26,13 +26,14 @@ export function normaliserModele(raw) {
 
   const lignes = lignesRaw.map((l) => ({
     n: txt(l.n, 12), des: txt(l.des, 300).replace(/Aciers HA\s*[—–-]\s*estimation par ratios \(ferraillage non détaillé\),?\s*tous éléments/i, 'Aciers HA'), u: txt(l.u, 12),
-    q: num(l.q), pu: num(l.pu), montant: num(l.montant), estime: l.estime === true,
+    q: num(l.q), pu: num(l.pu), assujettiTVA: l.assujettiTVA !== false, montant: num(l.montant), estime: l.estime === true,
     detail: arr(l.detail, MAX.details).map((d) => ({
       lib: txt(typeof d === 'string' ? d : d?.lib, 200),
       formule: txt(d?.formule, 300), q: num(d?.q), u: txt(d?.u, 20),
     })),
   }))
   const ht = num(raw.dqe?.ht), tva = num(raw.dqe?.tva), ttc = num(raw.dqe?.ttc)
+  const coutTTC = num(raw.dqe?.coutTTC) || ttc, marge = ttc - coutTTC, K = num(raw.dqe?.K)
 
   const p = raw.proj || {}, b = raw.brand || {}, o = raw.opts || {}, m = raw.meta || {}
   return {
@@ -45,7 +46,7 @@ export function normaliserModele(raw) {
       metresComplets: o.metresComplets !== false, pagination: true,
     },
     dqe: {
-      lignes, ht, tva, ttc,
+      lignes, coutTTC, marge, K, ht, tva, ttc,
       mode: MODES.includes(raw.dqe?.mode) ? raw.dqe.mode : 'compose',
     },
     // Quantités de matériaux (liste de commande) — sortie distincte du DQE financier.

@@ -85,8 +85,8 @@ describe('devis premium : aucune marque de l’outil', () => {
   test('tableau DQE : colonnes classiques et sous-totaux par chapitre', () => {
     const b = buildBodyHtml(normaliserModele(brut()))
     assert.match(b, /Désignation des ouvrages/)
-    assert.match(b, /Prix U \(FCFA\)/)
-    assert.match(b, /Prix total \(FCFA\)/)
+    assert.match(b, /PU RPR \(TTC\/HT\)/)
+    assert.match(b, /Montant TTC \(FCFA\)/)
     assert.match(b, /Sous-total/)
     assert.doesNotMatch(b, /Composante du déboursé sec|Calcul de la part/)
   })
@@ -107,7 +107,7 @@ describe('gabarit HTML', () => {
   test('contenu attendu : chapitres, totaux et poste sans prix, sans déclarations', () => {
     const h = buildBodyHtml(m)
     assert.ok(h.includes('Terrassement') && h.includes('Fondations'))
-    assert.ok(h.includes('73') && h.includes('TOTAL TTC'))
+    assert.ok(h.includes('73') && h.includes('PRIX DE VENTE TTC'))
     assert.ok(h.includes('Bordereau détaillé par chapitre'))
     assert.doesNotMatch(h, /Arrêté le présent devis|Bon pour accord|Nature des résultats|Hypothèses et paramètres/)
   })

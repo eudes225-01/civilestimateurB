@@ -42,7 +42,7 @@ const PRIX_PAR_CODE = Object.fromEntries(PRIX.map((x) => [x.code, x]))
  * montant est un entier et le total HT la somme des montants (règle documentée dans le README).
  *
  * @param {Object} totaux  sortie de metrerProjet().totaux
- * @param {Object} prixMap { code → prix de base HT (avant K) }
+ * @param {Object} prixMap { code → prix unitaire saisi, TTC si taxable et HT si exonéré }
  * @param {number} K       coefficient (aléas + frais généraux + bénéfice)
  * @param {{ modeChiffrage?: 'compose'|'decompose', autoriserKHorsBornes?: boolean, couverture?: Object, inclut?: Object<string,string[]> }} [opts]
  */
@@ -74,7 +74,7 @@ export function buildDQE(totaux, prixMap = {}, K = 1.30, opts = {}) {
 
   // 1 — Terrassement (réemploi / purge / apport : voir fondations.js → terrasser)
   L('1.1', 'Fouille en pleine masse', 'm³', t.volPleineMasse, 'fouille_pm', (f.detail?.fouilles || []).filter((d) => /pleine masse/i.test(d.lib)))
-  L('1.2', 'Fouilles en puits, rigoles ou tranchées', 'm³', f.volFouilles, '6019…1676', (f.detail?.fouilles || []).filter((d) => !/pleine masse/i.test(d.lib)))
+  L('1.2', 'Fouilles en puits, rigoles ou tranchées', 'm³', f.volFouilles, '6019…1875', (f.detail?.fouilles || []).filter((d) => !/pleine masse/i.test(d.lib)))
   L('1.3', 'Évacuation des déblais (foisonnement)', 'm³', t.volDeblaisEvacuer, 'evacuation_deblais')
   L('1.4', t.terrassementMode === 'purge' ? 'Remblai — apport extérieur (purge de sol impropre)' : 'Remblai — apport de matériau (compactage)', 'm³', t.volRemblaisApport, 'remblai_apport')
   if (t.volReemploi > 0) I('Remblai avec terres excavées réemployées (aucun apport ni évacuation pour ce volume)', 'm³', t.volReemploi, 'réemploi des déblais (1.2)')
@@ -211,14 +211,32 @@ export function buildDQE(totaux, prixMap = {}, K = 1.30, opts = {}) {
   }
 
   const lignesPU = lignes.map((l) => {
-    const pu = Math.round(px(l.code) * Kok)
+    const pu = Math.round(px(l.code)) // TTC si taxable, HT si exonéré ; sans coefficient
     const base = PRIX_PAR_CODE[l.code]
+    const statutTVA = opts.assujettiTVA?.[l.code]
+    const assujettiTVA = typeof statutTVA === 'boolean' ? statutTVA : (base?.assujettiTVA !== false)
+    const tauxTVA = assujettiTVA ? TVA : 0
+    const puHT = assujettiTVA ? pu / (1 + TVA) : pu
+    const montant = Math.round(l.q * pu)
+    const montantHT = assujettiTVA ? Math.round(montant / (1 + TVA)) : montant
+    const montantTVA = montant - montantHT
     // « estimé » : prix par défaut de la base marqué estime et non modifié par l'utilisateur.
     const estime = !!base?.estime && px(l.code) === base.bi
-    return { ...l, pu, montant: Math.round(l.q * pu), ...(estime ? { estime: true } : {}) }
+    return {
+      ...l, pu, puHT: Math.round(puHT), assujettiTVA, tauxTVA,
+      montantHT, montantTVA, montant,
+      ...(estime ? { estime: true } : {}),
+    }
   })
-  const ht = lignesPU.reduce((s, l) => s + l.montant, 0)
-  const tva = Math.round(ht * TVA)
+  // Chaque prix RPR est normalisé en HT selon son statut TVA. K s'applique au total HT,
+  // puis la TVA à 18 % est ajoutée uniquement aux lignes assujetties.
+  const coutHT = lignesPU.reduce((s, l) => s + l.montantHT, 0)
+  const coutTVA = lignesPU.reduce((s, l) => s + l.montantTVA, 0)
+  const coutTTC = lignesPU.reduce((s, l) => s + l.montant, 0)
+  const ht = Math.round(coutHT * Kok)
+  const tva = Math.round(coutTVA * Kok)
+  const ttc = ht + tva
+  const marge = ttc - coutTTC
   // Postes métrés mais sans prix (0 FCFA) : ils n'ajoutent rien au total, qui paraît alors complet alors qu'il ne l'est pas.
   const sansPrix = lignesPU.filter((l) => l.pu <= 0).map(({ n, des, u, q, code }) => ({ n, des, u, q, code }))
   const estimes = lignesPU.filter((l) => l.estime).map(({ n, des, code, montant }) => ({ n, des, code, montant }))
@@ -250,9 +268,9 @@ export function buildDQE(totaux, prixMap = {}, K = 1.30, opts = {}) {
     lignes: lignesPU, inclus, sansPrix, estimes,
     incomplet: sansPrix.length > 0,
     complet, statut: complet ? 'complet' : 'indicatif', raisonsIncomplet: raisons,
-    libelleTotal: complet ? 'Total HT' : 'Total HT INDICATIF (postes estimés, incomplets ou à confirmer)',
+    libelleTotal: complet ? 'Coût des travaux TTC' : 'Coût des travaux TTC INDICATIF (postes estimés, incomplets ou à confirmer)',
     alertes, bloquant,
-    ht, tva, ttc: ht + tva,
+    coutHT, coutTTC, marge, ht, tva, ttc,
     K: Kok,
     baseDePrix: { version: PRIX_VERSION, date: PRIX_DATE },
     perimetre,

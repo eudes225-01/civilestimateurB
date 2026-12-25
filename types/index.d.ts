@@ -108,7 +108,7 @@ export interface ResultatProjet { totaux: Totaux; parNiveau: any[]; alertes: Ale
 
 export function metrerProjet(levels?: Niveau[], params?: Parametres): ResultatProjet
 export function buildDQE(totaux: Totaux, prixMap?: Record<string, number>, K?: number,
-  opts?: { modeChiffrage?: ModeChiffrage; autoriserKHorsBornes?: boolean; couverture?: any; inclut?: Record<string, string[]> }): DQE
+  opts?: { modeChiffrage?: ModeChiffrage; autoriserKHorsBornes?: boolean; couverture?: any; inclut?: Record<string, string[]>; assujettiTVA?: Record<string, boolean> }): DQE
 export function metrerPlancher(level: Niveau, p: Parametres, ctx: { surfNette: number; nom?: string }): any
 export function construireMateriaux(a: { parNiveau?: any[]; fondation?: any; acier?: any; pignons?: any; formeDallage?: any; p?: Parametres; famillesAConfirmer?: string[] }): Materiaux
 export function validerEntrees(levels?: Niveau[], p?: Parametres): { erreurs: Array<{ chemin: string; msg: string }>; alertes: Alerte[] }
@@ -118,7 +118,7 @@ export function mortierPoseBloc(type: TypeBloc, surfNette: number, p?: Parametre
 export function metrerToiture(ex: any, ctx?: { emprise?: number; coefDefaut?: number }): any
 export function calculerAcier(a: { parNiveau?: any[]; fondation?: any; ratios?: Record<string, number> }): any
 export function categorieMur(m: Mur, type: TypeBloc): CategorieMur
-export const PRIX: Array<{ code: string; designation: string; unite: string; bi: number; sac: number | null; estime?: boolean; inclut?: string[] }>
+export const PRIX: Array<{ code: string; designation: string; unite: string; bi: number; sac: number | null; estime?: boolean; assujettiTVA: boolean; inclut?: string[] }>
 export const PRIX_VERSION: string
 export const PRIX_DATE: string
 export const MODES_CHIFFRAGE: Record<ModeChiffrage, { lab: string }>
